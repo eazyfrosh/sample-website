@@ -1,47 +1,59 @@
 import "./index.css";
-import { Composition } from "remotion";
-import { HelloWorld, myCompSchema } from "./HelloWorld";
-import { Logo, myCompSchema2 } from "./HelloWorld/Logo";
+import { Composition, Folder } from "remotion";
 
-// Each <Composition> is an entry in the sidebar!
+import { EazyPromo } from "./eazy/EazyPromo";
+import { DURATIONS, FPS, TOTAL_FRAMES } from "./eazy/timeline";
+
+import { Opening } from "./eazy/scenes/Opening";
+import { PhotoEditing } from "./eazy/scenes/PhotoEditing";
+import { VideoEditing } from "./eazy/scenes/VideoEditing";
+import { Gifts } from "./eazy/scenes/Gifts";
+import { WebDesign } from "./eazy/scenes/WebDesign";
+import { Verification } from "./eazy/scenes/Verification";
+import { Tools } from "./eazy/scenes/Tools";
+import { Closing } from "./eazy/scenes/Closing";
+
+const CANVAS = { fps: FPS, width: 1920, height: 1080 } as const;
+
+/**
+ * Every scene is also registered on its own, so you can iterate on one scene in
+ * the studio without scrubbing through the whole 37 seconds to reach it.
+ */
+const SCENES = [
+  { id: "01-Opening", component: Opening, duration: DURATIONS.opening },
+  { id: "02-PhotoEditing", component: PhotoEditing, duration: DURATIONS.service },
+  { id: "03-VideoEditing", component: VideoEditing, duration: DURATIONS.service },
+  { id: "04-Gifts", component: Gifts, duration: DURATIONS.service },
+  { id: "05-WebDesign", component: WebDesign, duration: DURATIONS.service },
+  { id: "06-Verification", component: Verification, duration: DURATIONS.service },
+  { id: "07-Tools", component: Tools, duration: DURATIONS.service },
+  { id: "08-Closing", component: Closing, duration: DURATIONS.closing },
+] as const;
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* The deliverable:
+          npx remotion render EazyDesignPromo out/eazy-design.mp4 */}
       <Composition
-        // You can take the "id" to render a video:
-        // npx remotion render HelloWorld
-        id="HelloWorld"
-        component={HelloWorld}
-        durationInFrames={150}
-        fps={30}
-        width={1920}
-        height={1080}
-        // You can override these props for each render:
-        // https://www.remotion.dev/docs/parametrized-rendering
-        schema={myCompSchema}
-        defaultProps={{
-          titleText: "Welcome to Remotion",
-          titleColor: "#000000",
-          logoColor1: "#91EAE4",
-          logoColor2: "#86A8E7",
-        }}
+        id="EazyDesignPromo"
+        component={EazyPromo}
+        durationInFrames={TOTAL_FRAMES}
+        {...CANVAS}
       />
 
-      {/* Mount any React component to make it show up in the sidebar and work on it individually! */}
-      <Composition
-        id="OnlyLogo"
-        component={Logo}
-        durationInFrames={150}
-        fps={30}
-        width={1920}
-        height={1080}
-        schema={myCompSchema2}
-        defaultProps={{
-          logoColor1: "#91dAE2" as const,
-          logoColor2: "#86A8E7" as const,
-        }}
-      />
+      <Folder name="Scenes">
+        {SCENES.map((s) => (
+          <Composition
+            key={s.id}
+            id={s.id}
+            component={s.component}
+            durationInFrames={s.duration}
+            defaultProps={{ duration: s.duration }}
+            {...CANVAS}
+          />
+        ))}
+      </Folder>
     </>
   );
 };
