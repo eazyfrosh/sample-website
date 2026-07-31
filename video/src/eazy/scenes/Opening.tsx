@@ -17,13 +17,15 @@ import { AnimatedText } from "../components/AnimatedText";
 import { Backdrop } from "../components/Backdrop";
 import { LogoMark } from "../components/LogoMark";
 import { BRAND } from "../brand";
-import { alpha, COLORS, FONTS, TYPE } from "../theme";
+import { alpha, COLORS, FONTS } from "../theme";
+import { useLayout } from "../layout";
 import { EASE_OUT, SPRING, useEnter, useRamp } from "../anim";
 
 const BARS = [COLORS.brandA, COLORS.brandB, "#FF4D8D"];
 
 export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
   const frame = useCurrentFrame();
+  const L = useLayout();
 
   const logo = useEnter(6, SPRING.bouncy);
   const ring = useRamp(10, 46);
@@ -64,8 +66,9 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
                 position: "absolute",
                 left: 0,
                 right: 0,
-                top: 300 + i * 190,
-                height: 120,
+                // Spread across whichever canvas height we're in.
+                top: L.height * 0.28 + i * (L.height * 0.176),
+                height: L.isVertical ? 150 : 120,
                 background: c,
                 // Wipe in from the left, then off to the right.
                 clipPath: `inset(0 ${(1 - inP) * 100}% 0 ${outP * 100}%)`,
@@ -107,8 +110,16 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
           </div>
         </div>
 
-        {/* Wordmark */}
-        <div style={{ display: "flex", alignItems: "baseline", gap: 30 }}>
+        {/* Wordmark. Side by side in 16:9; stacked in 9:16, where
+            "EAZY DESIGN" on one line would not fit the 1080px width. */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: L.isVertical ? "column" : "row",
+            alignItems: L.isVertical ? "center" : "baseline",
+            gap: L.isVertical ? 0 : 30,
+          }}
+        >
           <AnimatedText
             text={BRAND.name}
             delay={16}
@@ -116,7 +127,7 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
             config={SPRING.heavy}
             style={{
               fontFamily: FONTS.display,
-              fontSize: TYPE.wordmark,
+              fontSize: L.type.wordmark,
               lineHeight: 1,
               letterSpacing: -6,
               color: COLORS.white,
@@ -129,7 +140,7 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
             config={SPRING.heavy}
             style={{
               fontFamily: FONTS.display,
-              fontSize: TYPE.wordmark,
+              fontSize: L.type.wordmark,
               lineHeight: 1,
               letterSpacing: -6,
               color: COLORS.brandB,
@@ -140,7 +151,7 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
         {/* Underline sweep — grows out from the centre */}
         <div
           style={{
-            width: 760,
+            width: L.isVertical ? 620 : 760,
             height: 6,
             borderRadius: 4,
             marginTop: 30,
@@ -167,9 +178,9 @@ export const Opening: React.FC<{ duration: number }> = ({ duration }) => {
             config={SPRING.smooth}
             lineStyle={{ justifyContent: "center" }}
             style={{
-              fontSize: TYPE.eyebrow,
+              fontSize: L.type.eyebrow,
               fontWeight: 700,
-              letterSpacing: 9,
+              letterSpacing: L.isVertical ? 6 : 9,
               color: COLORS.mist,
             }}
           />

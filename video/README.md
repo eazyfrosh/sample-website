@@ -5,11 +5,24 @@ animated logo reveal, one scene per service, and a closing call-to-action.
 
 ```bash
 npm install
-npm run dev      # opens Remotion Studio for live editing
-npm run render   # writes out/eazy-design-promo.mp4
+npm run dev              # opens Remotion Studio for live editing
+npm run render           # 16:9  → out/eazy-design-promo.mp4
+npm run render:tiktok    # 9:16  → out/eazy-design-tiktok.mp4
 ```
 
-Output: **1920×1080, 30fps, 1120 frames (37.3s), H.264.**
+Two cuts, same 37.3s / 30fps / H.264 content:
+
+| Composition | Size | For |
+| --- | --- | --- |
+| `EazyDesignPromo` | 1920×1080 | YouTube, website hero, landing pages |
+| `EazyDesignPromoTikTok` | 1080×1920 | TikTok, Reels, Shorts |
+
+Both are driven by the **same scene files**. `src/eazy/layout.ts` reports the
+aspect ratio and `SceneFrame` restacks accordingly: 16:9 puts text and visual
+side by side, 9:16 stacks them, grows the type scale, and keeps everything
+inside TikTok's safe area — roughly 150px at the top (For You / Following tabs)
+and 310px at the bottom (caption, username, action buttons). A copy edit or an
+animation tweak lands in both cuts at once.
 
 ---
 
@@ -72,6 +85,7 @@ src/eazy/
   brand.ts          all copy + placeholders          ← edit this
   theme.ts          colours, fonts, type scale
   timeline.ts       scene durations, total length
+  layout.ts         per-aspect-ratio type scale, padding, safe areas
   anim.ts           spring presets + easing helpers
   EazyPromo.tsx     running order and transitions
   components/
@@ -83,9 +97,9 @@ src/eazy/
   scenes/           one file per scene
 ```
 
-Each scene is registered as its own composition in the studio (under the
-**Scenes** folder), so you can iterate on scene 5 without scrubbing through the
-first 30 seconds to reach it.
+Each scene is registered as its own composition in the studio, in both aspect
+ratios (**Scenes-16x9** and **Scenes-9x16** folders), so you can iterate on
+scene 5 without scrubbing through the first 30 seconds to reach it.
 
 ### The animation system
 
@@ -141,6 +155,15 @@ npx remotion still src/index.ts EazyDesignPromo out/thumb.png --frame=300
 npx remotion render src/index.ts EazyDesignPromo out/draft.mp4 --scale=0.5
 ```
 
-The scenes are laid out for 16:9. For a 9:16 cut you'd want to rework
-`SceneFrame` to stack the text above the visual rather than beside it, rather
-than just changing the composition dimensions.
+### Adding another aspect ratio
+
+Register a `<Composition>` with the new dimensions in `Root.tsx` and add a
+branch to `useLayout()` in `src/eazy/layout.ts` for its type scale and padding.
+Anything that reads `L.isVertical` in `SceneFrame`, `Opening` or `Closing` is
+where the layout decisions live — the six service scenes are format-agnostic
+and need no changes.
+
+One gotcha worth knowing: each `<AnimatedText>` renders an `inline-block`, so
+two of them will sit side by side if the column is wide enough. Headline lines
+are wrapped in explicit block elements for exactly this reason — don't rely on
+the container width to force a line break.

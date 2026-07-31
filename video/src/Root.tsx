@@ -13,7 +13,11 @@ import { Verification } from "./eazy/scenes/Verification";
 import { Tools } from "./eazy/scenes/Tools";
 import { Closing } from "./eazy/scenes/Closing";
 
+/** 16:9 — YouTube, website hero, landing pages. */
 const CANVAS = { fps: FPS, width: 1920, height: 1080 } as const;
+
+/** 9:16 — TikTok, Reels, Shorts. Same scenes; SceneFrame restacks the layout. */
+const CANVAS_VERTICAL = { fps: FPS, width: 1080, height: 1920 } as const;
 
 /**
  * Every scene is also registered on its own, so you can iterate on one scene in
@@ -33,8 +37,7 @@ const SCENES = [
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      {/* The deliverable:
-          npx remotion render EazyDesignPromo out/eazy-design.mp4 */}
+      {/* npx remotion render EazyDesignPromo out/eazy-design-promo.mp4 */}
       <Composition
         id="EazyDesignPromo"
         component={EazyPromo}
@@ -42,7 +45,15 @@ export const RemotionRoot: React.FC = () => {
         {...CANVAS}
       />
 
-      <Folder name="Scenes">
+      {/* npx remotion render EazyDesignPromoTikTok out/eazy-design-tiktok.mp4 */}
+      <Composition
+        id="EazyDesignPromoTikTok"
+        component={EazyPromo}
+        durationInFrames={TOTAL_FRAMES}
+        {...CANVAS_VERTICAL}
+      />
+
+      <Folder name="Scenes-16x9">
         {SCENES.map((s) => (
           <Composition
             key={s.id}
@@ -51,6 +62,19 @@ export const RemotionRoot: React.FC = () => {
             durationInFrames={s.duration}
             defaultProps={{ duration: s.duration }}
             {...CANVAS}
+          />
+        ))}
+      </Folder>
+
+      <Folder name="Scenes-9x16">
+        {SCENES.map((s) => (
+          <Composition
+            key={s.id}
+            id={`${s.id}-Vertical`}
+            component={s.component}
+            durationInFrames={s.duration}
+            defaultProps={{ duration: s.duration }}
+            {...CANVAS_VERTICAL}
           />
         ))}
       </Folder>

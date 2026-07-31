@@ -30,7 +30,8 @@
     "render": "remotion render EazyDesignPromo out/eazy-design-promo.mp4",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "render:tiktok": "remotion render EazyDesignPromoTikTok out/eazy-design-tiktok.mp4"
   },
   "sideEffects": [
     "*.css"
